@@ -1,7 +1,8 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <script>window.__DISABLE_BGS_AUTO_LOGIN__ = true;</script>
+  <script>window.__DISABLE_BGS_AUTO_LOGIN__ = true;
+  window.bioTabletStorage = { id: 'boba', identityKey: 'boba_student_info' };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -407,6 +408,36 @@
             cursor: not-allowed;
             transform: none !important;
             box-shadow: none !important;
+        }
+
+        /* 👥 雙人模式姓名輸入列 */
+        .two-player-names-bar {
+            display: none;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            margin: 0 auto 18px auto;
+            max-width: 720px;
+            box-shadow: var(--shadow-sm);
+            gap: 14px;
+        }
+
+        .two-player-names-bar.visible {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .player-name-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        @media (max-width: 640px) {
+            .two-player-names-bar.visible {
+                grid-template-columns: 1fr;
+            }
         }
 
         /* ⏱️ 現代計時與狀態抬頭卡片 */
@@ -1097,15 +1128,15 @@
 
         <!-- 🎛️ 控制選項列 -->
         <div class="controls-toolbar">
-            <!-- 模式切換 -->
+            <!-- 模式切換（預設單人模式） -->
             <div class="segmented-group">
-                <button class="segment-btn active" id="mode-2p" data-mode="2p">
-                    <span>⚔️</span>
-                    <span>雙人擂台 PK</span>
-                </button>
-                <button class="segment-btn" id="mode-1p" data-mode="1p">
+                <button class="segment-btn active" id="mode-1p" data-mode="1p">
                     <span>🧑</span>
                     <span>單人刷榜挑戰</span>
+                </button>
+                <button class="segment-btn" id="mode-2p" data-mode="2p">
+                    <span>⚔️</span>
+                    <span>雙人擂台 PK</span>
                 </button>
             </div>
 
@@ -1119,8 +1150,20 @@
             <!-- 啟動遊戲按鈕 -->
             <button id="btn-start-game" class="btn-action btn-primary">
                 <span>🚀</span>
-                <span>開始擂台對決！</span>
+                <span id="btn-start-text">開始單人挑戰！</span>
             </button>
+        </div>
+
+        <!-- 👥 雙人模式：兩位選手姓名輸入區 -->
+        <div class="two-player-names-bar" id="two-player-names-bar">
+            <div class="player-name-field">
+                <label class="form-control-label" for="p1-name-input">🔴 1P 選手姓名（必填）</label>
+                <input type="text" id="p1-name-input" class="form-input" placeholder="輸入 1P 姓名（如：陳小美）" maxlength="10" autocomplete="off">
+            </div>
+            <div class="player-name-field">
+                <label class="form-control-label" for="p2-name-input">🔵 2P 挑戰者姓名（必填）</label>
+                <input type="text" id="p2-name-input" class="form-input" placeholder="輸入 2P 姓名（如：林大明）" maxlength="10" autocomplete="off">
+            </div>
         </div>
 
         <!-- ⏱️ 狀態與計時區塊 -->
@@ -1136,13 +1179,13 @@
         </div>
 
         <!-- 🏟️ 競技場容器 -->
-        <div class="arena-container" id="arena-container">
+        <div class="arena-container solo-mode" id="arena-container">
             
             <!-- 🔴 1P 玩家陣地 -->
             <div class="player-card p1-side" id="card-p1">
                 <div class="player-header">
                     <div class="player-identity">
-                        <span class="player-pill p1-pill" id="p1-title-label">🔴 1P 玩家</span>
+                        <span class="player-pill p1-pill" id="p1-title-label">🎯 個人挑戰</span>
                         <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;" id="p1-name-display">班級選手</span>
                     </div>
                     <div class="player-score-box">
@@ -1173,7 +1216,7 @@
             </div>
 
             <!-- 🔵 2P 挑戰者陣地 -->
-            <div class="player-card p2-side" id="card-p2">
+            <div class="player-card p2-side" id="card-p2" style="display: none;">
                 <div class="player-header">
                     <div class="player-identity">
                         <span class="player-pill p2-pill">🔵 2P 挑戰者</span>
@@ -1273,7 +1316,7 @@
             <div style="text-align: center; margin-bottom: 18px;">
                 <div style="font-size: 2.2rem; margin-bottom: 6px;">👤</div>
                 <h3 style="font-size: 1.35rem; color: var(--boba-dark); font-weight: 800;">設定學生身分資訊</h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">符合全平台 701~710 與 1~35 標準規範</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">符合全平台 701~710、7甲／7乙／7丙 與 01~35 標準規範</p>
             </div>
 
             <div class="form-row">
@@ -1287,9 +1330,14 @@
                 </div>
             </div>
 
-            <div style="margin-bottom: 20px;">
-                <label class="form-control-label" for="cfg-name-input">學生姓名</label>
-                <input type="text" id="cfg-name-input" class="form-input" placeholder="例如：林小明" maxlength="10">
+            <div style="margin-bottom: 14px;">
+                <label class="form-control-label" for="cfg-name-input">* 姓名 <strong style="color:#b91c1c">（⚠️ 填寫錯誤將酌扣成績）</strong></label>
+                <input type="text" id="cfg-name-input" class="form-input" placeholder="請填寫真實姓名（如：陳小美）" maxlength="10">
+            </div>
+
+            <div id="cfg-p2-name-group" style="margin-bottom: 20px; display: none;">
+                <label class="form-control-label" for="cfg-p2-name-input">🔵 2P 挑戰者姓名（雙人模式）</label>
+                <input type="text" id="cfg-p2-name-input" class="form-input" placeholder="請填寫 2P 姓名（如：林大明）" maxlength="10">
             </div>
 
             <div style="display: flex; gap: 10px;">
@@ -1334,7 +1382,7 @@
         </div>
     </div>
 
-    <script src="score-submit-modal.js?v=5.0"></script>
+    <script src="score-submit-modal.js?v=20261214_v1"></script>
     <script>
         /**
          * 🧋 珍珠奶茶大對決 (喝光奶茶擂台版)
@@ -1513,10 +1561,22 @@
         const cfgClassSelect = document.getElementById('cfg-class-select');
         const cfgSeatSelect = document.getElementById('cfg-seat-select');
         const cfgNameInput = document.getElementById('cfg-name-input');
+        const cfgP2NameGroup = document.getElementById('cfg-p2-name-group');
+        const cfgP2NameInput = document.getElementById('cfg-p2-name-input');
+        const twoPlayerNamesBar = document.getElementById('two-player-names-bar');
+        const p1NameInput = document.getElementById('p1-name-input');
+        const p2NameInput = document.getElementById('p2-name-input');
+        const btnStartText = document.getElementById('btn-start-text');
         const rankingsTableBody = document.getElementById('rankings-table-body');
 
-        // 遊戲運行狀態
-        let is2PMode = true;
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        // 遊戲運行狀態（預設單人模式）
+        let is2PMode = false;
         let gameActive = false;
         let scoreP1 = 0, scoreP2 = 0;
         let timeLeft = 30;
@@ -1530,55 +1590,87 @@
         let trapAvoidsP2 = 0, trapHitsP2 = 0;
         let lastTouchTs = 0; // 防止手勢雙觸發
 
-        // 學生資訊 (遵循平台 701~710 與 1~35 規範，去除「班」及「號」)
+        // 學生資訊 (遵循平台 701~710、7甲~7丙 與 01~35 規範)
         let currentStudent = {
             class: '701',
-            seat: '1',
-            name: '生物探究家'
+            seat: '01',
+            name: ''
         };
+        let player2Name = localStorage.getItem('boba_p2_name') || '';
 
         function initStudentProfile() {
-            // 生成班級選單 701~710 (去除「班」字)
-            cfgClassSelect.innerHTML = '';
-            for (let c = 701; c <= 710; c++) {
-                const opt = document.createElement('option');
-                opt.value = String(c);
-                opt.textContent = String(c);
-                cfgClassSelect.appendChild(opt);
+            cfgClassSelect.replaceChildren(...BioGameSuite.classOptions.map(({value, label}) => new Option(label, value)));
+            cfgSeatSelect.replaceChildren(...Array.from({length:35}, (_, index) => {
+                const seat = String(index + 1).padStart(2, '0');
+                return new Option(seat, seat);
+            }));
+            BioGameSuite.attachIdentityForm(cfgClassSelect, cfgSeatSelect, cfgNameInput);
+            currentStudent = { class: cfgClassSelect.value, seat: cfgSeatSelect.value, name: cfgNameInput.value };
+            cfgNameInput.addEventListener('input', () => {
+                cfgNameInput.setCustomValidity('');
+                currentStudent.name = cfgNameInput.value.trim();
+                updateStudentUI();
+            });
+            if (p1NameInput) {
+                p1NameInput.addEventListener('input', () => {
+                    p1NameInput.setCustomValidity('');
+                    currentStudent.name = p1NameInput.value.trim();
+                    cfgNameInput.value = p1NameInput.value;
+                    if (BioGameSuite.isValidName(currentStudent.name)) {
+                        BioGameSuite.setTabletStudent(currentStudent);
+                    }
+                    updateStudentUI();
+                });
             }
-            // 生成座號選單 1~35 (去除「號」字)
-            cfgSeatSelect.innerHTML = '';
-            for (let s = 1; s <= 35; s++) {
-                const seatStr = String(s);
-                const opt = document.createElement('option');
-                opt.value = seatStr;
-                opt.textContent = seatStr;
-                cfgSeatSelect.appendChild(opt);
+            if (p2NameInput) {
+                p2NameInput.addEventListener('input', () => {
+                    p2NameInput.setCustomValidity('');
+                    player2Name = p2NameInput.value.trim();
+                    if (cfgP2NameInput) cfgP2NameInput.value = p2NameInput.value;
+                    localStorage.setItem('boba_p2_name', player2Name);
+                    updateStudentUI();
+                });
             }
-
-            // 讀取本機快取
-            try {
-                const saved = JSON.parse(localStorage.getItem('boba_student_info') || '{}');
-                if (saved.class) currentStudent.class = String(saved.class);
-                if (saved.seat) currentStudent.seat = String(parseInt(saved.seat, 10) || 1);
-                if (saved.name) currentStudent.name = saved.name;
-            } catch(e) {}
+            if (cfgP2NameInput) {
+                cfgP2NameInput.addEventListener('input', () => {
+                    cfgP2NameInput.setCustomValidity('');
+                    player2Name = cfgP2NameInput.value.trim();
+                    if (p2NameInput) p2NameInput.value = cfgP2NameInput.value;
+                    localStorage.setItem('boba_p2_name', player2Name);
+                    updateStudentUI();
+                });
+            }
 
             updateStudentUI();
         }
 
         function updateStudentUI() {
             navStudentTag.textContent = `${currentStudent.class} - ${currentStudent.seat}`;
-            p1NameDisplay.textContent = `${currentStudent.class}-${currentStudent.seat} ${currentStudent.name}`;
+            p1NameDisplay.textContent = currentStudent.name
+                ? `${currentStudent.class}-${currentStudent.seat} ${currentStudent.name}`
+                : `${currentStudent.class}-${currentStudent.seat} (請輸入姓名)`;
+            p2NameDisplay.textContent = player2Name || '請輸入 2P 姓名';
             cfgClassSelect.value = currentStudent.class;
             cfgSeatSelect.value = currentStudent.seat;
-            cfgNameInput.value = currentStudent.name;
+            if (document.activeElement !== cfgNameInput) cfgNameInput.value = currentStudent.name;
+            if (p1NameInput && document.activeElement !== p1NameInput) p1NameInput.value = currentStudent.name;
+            if (p2NameInput && document.activeElement !== p2NameInput) p2NameInput.value = player2Name;
+            if (cfgP2NameInput && document.activeElement !== cfgP2NameInput) cfgP2NameInput.value = player2Name;
         }
 
         function saveStudentProfile() {
-            currentStudent.class = cfgClassSelect.value;
-            currentStudent.seat = cfgSeatSelect.value;
-            currentStudent.name = cfgNameInput.value.trim() || '生物探究家';
+            const name = cfgNameInput.value.trim();
+            if (!BioGameSuite.isValidName(name)) {
+                cfgNameInput.setCustomValidity('請輸入 2～5 字中文真實姓名');
+                cfgNameInput.reportValidity();
+                return;
+            }
+            if (cfgP2NameInput) {
+                player2Name = cfgP2NameInput.value.trim();
+                localStorage.setItem('boba_p2_name', player2Name);
+            }
+            currentStudent = { class: cfgClassSelect.value, seat: cfgSeatSelect.value, name };
+            BioGameSuite.setTabletStudent(currentStudent);
             localStorage.setItem('boba_student_info', JSON.stringify(currentStudent));
             updateStudentUI();
             closeStudentModal();
@@ -1664,6 +1756,9 @@
                 cardP2.style.display = 'flex';
                 arenaContainer.classList.remove('solo-mode');
                 p1TitleLabel.textContent = '🔴 1P 玩家';
+                if (twoPlayerNamesBar) twoPlayerNamesBar.classList.add('visible');
+                if (cfgP2NameGroup) cfgP2NameGroup.style.display = 'block';
+                if (btnStartText) btnStartText.textContent = '開始擂台對決！';
                 document.querySelectorAll('.key-badge').forEach(b => b.style.display = 'block');
             } else {
                 mode1pBtn.classList.add('active');
@@ -1671,8 +1766,11 @@
                 cardP2.style.display = 'none';
                 arenaContainer.classList.add('solo-mode');
                 p1TitleLabel.textContent = '🎯 個人挑戰';
-                // 單人模式若在觸控設備上可簡化顯示
+                if (twoPlayerNamesBar) twoPlayerNamesBar.classList.remove('visible');
+                if (cfgP2NameGroup) cfgP2NameGroup.style.display = 'none';
+                if (btnStartText) btnStartText.textContent = '開始單人挑戰！';
             }
+            updateStudentUI();
         }
 
         // 隨機時間工具
@@ -1921,6 +2019,40 @@
         btnStartGame.addEventListener('click', startGame);
 
         function startGame() {
+            if (is2PMode) {
+                if (p1NameInput && p1NameInput.value.trim()) {
+                    currentStudent.name = p1NameInput.value.trim();
+                }
+                if (p2NameInput) {
+                    player2Name = p2NameInput.value.trim();
+                }
+                if (!BioGameSuite.isValidName(currentStudent.name)) {
+                    if (p1NameInput) {
+                        p1NameInput.setCustomValidity('請輸入 1P 2～5 字中文真實姓名');
+                        p1NameInput.reportValidity();
+                        p1NameInput.focus();
+                    } else {
+                        btnStudentProfile.click();
+                        cfgNameInput.focus();
+                    }
+                    return;
+                }
+                if (!player2Name) {
+                    if (p2NameInput) {
+                        p2NameInput.setCustomValidity('請輸入 2P 挑戰者姓名');
+                        p2NameInput.reportValidity();
+                        p2NameInput.focus();
+                    }
+                    return;
+                }
+                localStorage.setItem('boba_p2_name', player2Name);
+                updateStudentUI();
+            } else if (!BioGameSuite.isValidName(currentStudent.name)) {
+                btnStudentProfile.click();
+                cfgNameInput.focus();
+                return;
+            }
+            BioGameSuite.setTabletStudent(currentStudent, true);
             getAudioContext();
             playSound('start');
 
@@ -2096,13 +2228,15 @@
             document.getElementById('cert-code').textContent = verifyCode;
 
             if (is2PMode) {
+                const p1DisplayName = escapeHtml(currentStudent.name || '1P 玩家');
+                const p2DisplayName = escapeHtml(player2Name || '2P 挑戰者');
                 let winnerText = '';
                 if (scoreP1 > scoreP2) {
-                    winnerText = `🎉 恭喜 1P (${currentStudent.name}) 獲勝！神經反應神速！`;
+                    winnerText = `🎉 恭喜 1P (${p1DisplayName}) 獲勝！神經反應神速！`;
                 } else if (scoreP2 > scoreP1) {
-                    winnerText = `🎉 恭喜 2P 挑戰者獲勝！吸珍珠極速大師！`;
+                    winnerText = `🎉 恭喜 2P (${p2DisplayName}) 獲勝！吸珍珠極速大師！`;
                 } else {
-                    winnerText = `🤝 勢均力敵！神經反應不分軒輊！`;
+                    winnerText = `🤝 ${p1DisplayName} 與 ${p2DisplayName} 勢均力敵！`;
                 }
 
                 dynamicBody.innerHTML = `
@@ -2114,7 +2248,7 @@
                         <!-- 1P 特調卡片 -->
                         <div style="background:${drinkP1.bg}; border:2px solid ${drinkP1.border}; border-radius:14px; padding:12px; text-align:center;">
                             <div style="font-size:2.2rem; line-height:1; margin-bottom:4px;">${drinkP1.emoji}</div>
-                            <div style="color:${drinkP1.color}; font-size:0.75rem; font-weight:800;">🔴 1P 特調</div>
+                            <div style="color:${drinkP1.color}; font-size:0.75rem; font-weight:800;">🔴 1P ${p1DisplayName} 特調</div>
                             <h4 style="color:${drinkP1.color}; font-size:0.95rem; font-weight:900; margin:4px 0;">${drinkP1.name}</h4>
                             <div style="font-size:1.5rem; font-weight:900; color:${drinkP1.color}; margin:4px 0;">${scoreP1} <span style="font-size:0.8rem;">分</span></div>
                             <div style="font-size:0.75rem; color:#6b7280;">反應：${avg1} ms</div>
@@ -2123,7 +2257,7 @@
                         <!-- 2P 特調卡片 -->
                         <div style="background:${drinkP2.bg}; border:2px solid ${drinkP2.border}; border-radius:14px; padding:12px; text-align:center;">
                             <div style="font-size:2.2rem; line-height:1; margin-bottom:4px;">${drinkP2.emoji}</div>
-                            <div style="color:${drinkP2.color}; font-size:0.75rem; font-weight:800;">🔵 2P 特調</div>
+                            <div style="color:${drinkP2.color}; font-size:0.75rem; font-weight:800;">🔵 2P ${p2DisplayName} 特調</div>
                             <h4 style="color:${drinkP2.color}; font-size:0.95rem; font-weight:900; margin:4px 0;">${drinkP2.name}</h4>
                             <div style="font-size:1.5rem; font-weight:900; color:${drinkP2.color}; margin:4px 0;">${scoreP2} <span style="font-size:0.8rem;">分</span></div>
                             <div style="font-size:0.75rem; color:#6b7280;">反應：${avg2} ms</div>
@@ -2170,10 +2304,20 @@
             if (typeof showScoreSubmitModal === 'function') {
                 const avg1 = reactionTimesP1.length ? Math.round(reactionTimesP1.reduce((a, b) => a + b, 0) / reactionTimesP1.length) : 0;
                 const drink1 = evaluateDrinkReward(scoreP1, trapHitsP1);
+                const p2Label = player2Name || '2P 挑戰者';
                 showScoreSubmitModal({
                     gameTitle: '珍珠奶茶大對決 (神經反應力)',
+                    groupMode: is2PMode,
+                    class: currentStudent.class,
+                    seat: currentStudent.seat,
+                    name: currentStudent.name,
                     score: scoreP1,
-                    scoreDisplay: `${scoreP1} 顆 (${drink1.name})`,
+                    scoreDisplay: is2PMode
+                        ? `1P ${currentStudent.name} ${scoreP1} 顆 vs 2P ${p2Label} ${scoreP2} 顆`
+                        : `${scoreP1} 顆 (${drink1.name})`,
+                    keywords: is2PMode
+                        ? `雙人對決：1P ${currentStudent.name} (${scoreP1}分) vs 2P ${p2Label} (${scoreP2}分)`
+                        : '單人挑戰',
                     duration: `平均反應 ${avg1} ms`
                 });
             } else {
@@ -2186,8 +2330,9 @@
             const avg1 = reactionTimesP1.length ? Math.round(reactionTimesP1.reduce((a, b) => a + b, 0) / reactionTimesP1.length) : 0;
             const code = document.getElementById('cert-code').textContent;
             const drink1 = evaluateDrinkReward(scoreP1, trapHitsP1);
+            const p2Line = is2PMode ? `\n2P 挑戰者：${player2Name || '2P 挑戰者'}（${scoreP2} 分）` : '';
             const text = `【國中生物七上神經系統課堂成果】
-選手：${currentStudent.class} - ${currentStudent.seat} ${currentStudent.name}
+選手：${currentStudent.class} - ${currentStudent.seat} ${currentStudent.name}${p2Line}
 遊戲：珍珠奶茶大對決 (神經傳導與反應時間)
 獲得特調：${drink1.name}
 成績：${scoreP1} 分
@@ -2288,6 +2433,12 @@ Classroom 防偽代碼：${code}`;
         // 頁面初始化
         document.addEventListener('DOMContentLoaded', () => {
             initStudentProfile();
+            const urlMode = new URLSearchParams(location.search).get('mode');
+            if (urlMode === '2p' || urlMode === 'group-tablet') {
+                switchMode('2p');
+            } else {
+                switchMode('1p');
+            }
         });
     </script>
 </body>
