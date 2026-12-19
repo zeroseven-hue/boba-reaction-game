@@ -1296,7 +1296,7 @@
                     <span>🚀</span>
                     <span>查看結算與交卷檢核</span>
                 </button>
-                <div id="teacher-result-note" style="display:none; text-align:center; background:#fef3c7; border:1.5px solid #f59e0b; color:#92400e; border-radius:10px; padding:8px 12px; font-size:0.85rem; font-weight:700;">🧪 教師測試模式（本次試玩不寫入試算表）</div>
+                <div id="teacher-result-note" style="display:none; text-align:center; background:#fef3c7; border:1.5px solid #f59e0b; color:#92400e; border-radius:10px; padding:8px 12px; font-size:0.85rem; font-weight:700;">👩‍🏫 教師預覽模式（免登入・本次試玩不登錄成績）</div>
                 <div style="display: flex; gap: 10px;">
                     <button class="btn-action btn-secondary" style="flex:1;" onclick="copyCertText()">
                         <span>📋</span>
@@ -1382,7 +1382,7 @@
         </div>
     </div>
 
-    <script src="score-submit-modal.js?v=20261214_v3"></script>
+    <script src="score-submit-modal.js?v=20261220_v1"></script>
     <script>
         /**
          * 🧋 珍珠奶茶大對決 (喝光奶茶擂台版)
@@ -1575,8 +1575,9 @@
             }[ch]));
         }
 
-        // 區分學生派發 (?student=1) vs 教師測試模式
-        const IS_STUDENT_DISPATCH = new URLSearchParams(location.search).get('student') === '1';
+        // 類型 B 微型體驗教具：無論老師預覽或學生派發，皆為 0 門檻免填班級座號姓名
+        const URL_PARAMS = new URLSearchParams(location.search);
+        const IS_TEACHER_PREVIEW = URL_PARAMS.get('preview') === 'teacher' && URL_PARAMS.get('student') !== '1';
 
         // 遊戲運行狀態（預設單人模式）
         let is2PMode = false;
@@ -1607,12 +1608,7 @@
                 const seat = String(index + 1).padStart(2, '0');
                 return new Option(seat, seat);
             }));
-            if (IS_STUDENT_DISPATCH) {
-                BioGameSuite.attachIdentityForm(cfgClassSelect, cfgSeatSelect, cfgNameInput);
-                currentStudent = { class: cfgClassSelect.value, seat: cfgSeatSelect.value, name: cfgNameInput.value };
-            } else {
-                currentStudent = { class: '701', seat: '01', name: '' };
-            }
+            currentStudent = { class: '701', seat: '01', name: '' };
             cfgNameInput.addEventListener('input', () => {
                 cfgNameInput.setCustomValidity('');
                 currentStudent.name = cfgNameInput.value.trim();
@@ -1652,18 +1648,18 @@
         }
 
         function updateStudentUI() {
-            if (!IS_STUDENT_DISPATCH) {
-                navStudentTag.textContent = currentStudent.name ? `${currentStudent.class} - ${currentStudent.seat}` : '🧪 教師測試';
+            if (IS_TEACHER_PREVIEW) {
+                navStudentTag.textContent = currentStudent.name ? `${currentStudent.class} - ${currentStudent.seat}` : '👩‍🏫 教師預覽';
                 p1NameDisplay.textContent = currentStudent.name
                     ? `${currentStudent.class}-${currentStudent.seat} ${currentStudent.name}`
-                    : '教師測試';
+                    : '教師預覽';
                 p2NameDisplay.textContent = player2Name || '2P 挑戰者';
             } else {
-                navStudentTag.textContent = `${currentStudent.class} - ${currentStudent.seat}`;
+                navStudentTag.textContent = currentStudent.name ? `${currentStudent.class} - ${currentStudent.seat}` : '🧋 自由挑戰';
                 p1NameDisplay.textContent = currentStudent.name
                     ? `${currentStudent.class}-${currentStudent.seat} ${currentStudent.name}`
-                    : `${currentStudent.class}-${currentStudent.seat} (請輸入姓名)`;
-                p2NameDisplay.textContent = player2Name || '請輸入 2P 姓名';
+                    : '1P 玩家';
+                p2NameDisplay.textContent = player2Name || '2P 挑戰者';
             }
             cfgClassSelect.value = currentStudent.class;
             cfgSeatSelect.value = currentStudent.seat;
@@ -2040,37 +2036,9 @@
                 }
                 if (p2NameInput) {
                     player2Name = p2NameInput.value.trim();
-                }
-                if (IS_STUDENT_DISPATCH) {
-                    if (!BioGameSuite.isValidName(currentStudent.name)) {
-                        if (p1NameInput) {
-                            p1NameInput.setCustomValidity('請輸入 1P 2～5 字中文真實姓名');
-                            p1NameInput.reportValidity();
-                            p1NameInput.focus();
-                        } else {
-                            btnStudentProfile.click();
-                            cfgNameInput.focus();
-                        }
-                        return;
-                    }
-                    if (!player2Name) {
-                        if (p2NameInput) {
-                            p2NameInput.setCustomValidity('請輸入 2P 挑戰者姓名');
-                            p2NameInput.reportValidity();
-                            p2NameInput.focus();
-                        }
-                        return;
-                    }
-                    localStorage.setItem('boba_p2_name', player2Name);
+                    if (player2Name) localStorage.setItem('boba_p2_name', player2Name);
                 }
                 updateStudentUI();
-            } else if (IS_STUDENT_DISPATCH && !BioGameSuite.isValidName(currentStudent.name)) {
-                btnStudentProfile.click();
-                cfgNameInput.focus();
-                return;
-            }
-            if (IS_STUDENT_DISPATCH) {
-                BioGameSuite.setTabletStudent(currentStudent, true);
             }
             getAudioContext();
             playSound('start');
@@ -2237,7 +2205,7 @@
             const drinkP1 = evaluateDrinkReward(scoreP1, trapHitsP1);
             const drinkP2 = evaluateDrinkReward(scoreP2, trapHitsP2);
 
-            const effectiveP1Name = currentStudent.name || (IS_STUDENT_DISPATCH ? '1P 玩家' : '教師測試');
+            const effectiveP1Name = currentStudent.name || (IS_TEACHER_PREVIEW ? '教師預覽' : '神經探究家');
             // 更新證書卡
             document.getElementById('cert-class').textContent = `${currentStudent.class}`;
             document.getElementById('cert-seat').textContent = `${currentStudent.seat}`;
@@ -2249,8 +2217,9 @@
 
             const btnGasSubmit = document.getElementById('btn-gas-submit');
             const teacherResultNote = document.getElementById('teacher-result-note');
-            if (btnGasSubmit) btnGasSubmit.style.display = IS_STUDENT_DISPATCH ? 'inline-flex' : 'none';
-            if (teacherResultNote) teacherResultNote.style.display = IS_STUDENT_DISPATCH ? 'none' : 'block';
+            // 類型 B 微型體驗教具：不強制上傳 GAS 試算表
+            if (btnGasSubmit) btnGasSubmit.style.display = 'none';
+            if (teacherResultNote) teacherResultNote.style.display = IS_TEACHER_PREVIEW ? 'block' : 'none';
 
             if (is2PMode) {
                 const p1DisplayName = escapeHtml(effectiveP1Name);
